@@ -70,8 +70,10 @@ class GamesController < ApplicationController
 
   def archive
     @pagy, @games = pagy(
-      Game.includes(:home_team, :visitor_team).where(home_team_id: @our_ids, game_date: ...Time.zone.today)
-          .or(Game.includes(:home_team, :visitor_team).where(visitor_team_id: @our_ids, game_date: ...Time.zone.today))
+      Game.includes(home_team: { team_logo_attachment: :blob }, visitor_team: { team_logo_attachment: :blob })
+          .where(home_team_id: @our_ids, game_date: ...Time.zone.today)
+          .or(Game.includes(home_team: { team_logo_attachment: :blob }, visitor_team: { team_logo_attachment: :blob })
+                  .where(visitor_team_id: @our_ids, game_date: ...Time.zone.today))
           .order(game_date: :desc), limit: 20
     )
   rescue Pagy::OverflowError
@@ -84,10 +86,10 @@ class GamesController < ApplicationController
     else
       rival_ids = Team.where('lower(name) LIKE ?', "%#{params[:rival_name].downcase}%").ids
       @pagy, @games = pagy(
-        Game.includes(:home_team, :visitor_team).where(game_date: ...Time.zone.today)
-                                                .where(home_team_id: @our_ids, visitor_team_id: rival_ids)
-            .or(Game.includes(:home_team, :visitor_team).where(game_date: ...Time.zone.today)
-                                                        .where(home_team_id: rival_ids, visitor_team_id: @our_ids))
+        Game.includes(home_team: { team_logo_attachment: :blob }, visitor_team: { team_logo_attachment: :blob })
+            .where(game_date: ...Time.zone.today).where(home_team_id: @our_ids, visitor_team_id: rival_ids)
+            .or(Game.includes(home_team: { team_logo_attachment: :blob }, visitor_team: { team_logo_attachment: :blob })
+                    .where(game_date: ...Time.zone.today).where(home_team_id: rival_ids, visitor_team_id: @our_ids))
             .order(game_date: :desc), limit: 20
       )
       @search_params = params[:rival_name]
@@ -114,9 +116,11 @@ class GamesController < ApplicationController
   end
 
   def calendar_for_team(team_id)
-    @games = Game.includes(:home_team, :visitor_team).where(home_team_id: team_id).where('game_date > ?', 1.year.ago)
-                 .or(Game.includes(:home_team, :visitor_team).where(visitor_team_id: team_id)
-                         .where('game_date > ?', 1.year.ago))
+    @games = Game.includes(home_team: { team_logo_attachment: :blob }, visitor_team: { team_logo_attachment: :blob })
+                 .where(home_team_id: team_id).where('game_date > ?', 1.year.ago)
+                 .or(Game.includes(home_team: { team_logo_attachment: :blob },
+                                   visitor_team: { team_logo_attachment: :blob })
+                         .where(visitor_team_id: team_id).where('game_date > ?', 1.year.ago))
                  .order(:game_date)
   end
 end

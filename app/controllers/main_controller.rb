@@ -2,7 +2,7 @@
 
 class MainController < ApplicationController
   def index
-    @articles = Article.where.not(published_at: nil)
+    @articles = Article.includes(cover_attachment: :blob).where.not(published_at: nil)
                        .where.not('published_at > ?', DateTime.now)
                        .with_rich_text_content.articles_ordered.first(5)
   end
@@ -10,10 +10,11 @@ class MainController < ApplicationController
   def our_team
     if params[:team].present?
       team_players(params[:team])
-      @coaches = Coach.where(which_team: params[:team]).coaches_ordered
+      @coaches = Coach.includes(coach_photo_attachment: :blob).where(which_team: params[:team])
+                      .coaches_ordered
     else
       team_players('first')
-      @coaches = Coach.where(which_team: 'first').coaches_ordered
+      @coaches = Coach.includes(coach_photo_attachment: :blob).where(which_team: 'first').coaches_ordered
     end
   end
 

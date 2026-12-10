@@ -5,7 +5,7 @@ class AlbumsController < ApplicationController
   before_action :set_album, only: %i[edit update show destroy]
 
   def index
-    @pagy, @albums = pagy(Album.order(album_date: :desc), limit: 9)
+    @pagy, @albums = pagy(Album.includes(photos_attachments: :blob).order(album_date: :desc), limit: 9)
   rescue Pagy::OverflowError
     redirect_to albums_url(page: 1)
   end

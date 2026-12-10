@@ -6,7 +6,7 @@ class TeamsController < ApplicationController
   before_action :set_team, only: %i[edit update]
 
   def index
-    @pagy, @teams = pagy(Team.order(:name, :represent), limit: 20)
+    @pagy, @teams = pagy(Team.includes(team_logo_attachment: :blob).order(:name, :represent), limit: 20)
   rescue Pagy::OverflowError
     redirect_to teams_url(page: 1)
   end

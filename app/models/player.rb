@@ -21,6 +21,7 @@ class Player < ApplicationRecord
   scope :players_ordered, -> { order(:surname, :name, :player_number) }
 
   def self.team_players_with_position(team, player_position)
-    Player.where(which_team: team, position: player_position).order(:player_number)
+    Player.includes(player_photo_attachment: :blob)
+          .where(which_team: team, position: player_position).order(:player_number)
   end
 end

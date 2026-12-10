@@ -17,19 +17,14 @@ class Team < ApplicationRecord
   validates :name, uniqueness: { case_sensitive: false, scope: %i[team_type represent] }
 
   def self.formhelper
-    teams = Team.order(:name, :represent).pluck(:name, :id)
-    teams.map do |element|
-      element[0] = Team.where(id: element[1]).pluck(:team_type, :name, :represent).join(' ')
-    end
-    teams
+    Team.order(:name, :represent).pluck(:team_type, :name, :represent, :id)
+        .map { |element| [element[0..2].join(' '), element[3]] }
   end
 
   def self.tournament_teams_formhelper(tournament_id)
     tournament_team_ids = TournamentTeam.where(tournament_id: tournament_id).pluck(:team_id)
-    teams = Team.where(id: tournament_team_ids).order(:name, :represent).pluck(:name, :id)
-    teams.map do |element|
-      element[0] = Team.where(id: element[1]).pluck(:team_type, :name, :represent).join(' ')
-    end
-    teams
+    Team.where(id: tournament_team_ids).order(:name, :represent)
+        .pluck(:team_type, :name, :represent, :id)
+        .map { |element| [element[0..2].join(' '), element[3]] }
   end
 end

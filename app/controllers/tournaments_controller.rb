@@ -12,8 +12,10 @@ class TournamentsController < ApplicationController
   end
 
   def show
-    @tournament_teams = TournamentTeam.includes(:team).where(tournament_id: @tournament.id).order_by_team
-    @games = Game.includes(:home_team, :visitor_team).where(tournament_id: @tournament.id).order(:game_date, :stage)
+    @tournament_teams = TournamentTeam.includes(team: { team_logo_attachment: :blob })
+                                      .where(tournament_id: @tournament.id).order_by_team
+    @games = Game.includes(home_team: { team_logo_attachment: :blob }, visitor_team: { team_logo_attachment: :blob })
+                 .where(tournament_id: @tournament.id).order(:game_date, :stage)
   end
 
   def new
@@ -43,7 +45,9 @@ class TournamentsController < ApplicationController
     @cup = Tournament.where(schema_type: 'national_cup').order(start_date: :desc).first
     if @cup.present?
       cup_stages =  ['Фінал', '1/2', '1/4', '1/8', '1/16', '1/32', '1/64', 'Попередній етап']
-      @cup_matches = Game.where(tournament_id: @cup.id).in_order_of(:stage, cup_stages)
+      @cup_matches = Game.includes(home_team: { team_logo_attachment: :blob },
+                                   visitor_team: { team_logo_attachment: :blob })
+                         .where(tournament_id: @cup.id).in_order_of(:stage, cup_stages)
     else
       redirect_to root_url
     end
@@ -57,9 +61,11 @@ class TournamentsController < ApplicationController
                     end
     @which_champ = params[:schema_type]
     if @championship.present?
-      @championship_matches = Game.where(tournament_id: @championship.id).order('stage::integer')
+      @championship_matches = Game.includes(home_team: { team_logo_attachment: :blob },
+                                            visitor_team: { team_logo_attachment: :blob })
+                                  .where(tournament_id: @championship.id).order('stage::integer')
       championship_teams_ids = TournamentTeam.where(tournament_id: @championship.id).pluck(:team_id)
-      @championship_teams = Team.where(id: championship_teams_ids)
+      @championship_teams = Team.includes(team_logo_attachment: :blob).where(id: championship_teams_ids)
       tournament_table
     else
       redirect_to root_url

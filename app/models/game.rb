@@ -25,13 +25,9 @@ class Game < ApplicationRecord
   end
 
   def self.formhelper(our_ids)
-    games = Game.where(home_team_id: our_ids).or(Game.where(visitor_team_id: our_ids))
-                .order(game_date: :desc).limit(20).pluck(:game_date, :id)
-    games.map do |element|
-      game = Game.includes(:home_team, :visitor_team).where(id: element[1]).first
-      element[0] =
-        "#{I18n.l(game.game_date)} | #{game.home_team.name} - #{game.visitor_team.name}"
-    end
-    games
+    Game.joins(:home_team, :visitor_team).where(home_team_id: our_ids)
+        .or(Game.joins(:home_team, :visitor_team).where(visitor_team_id: our_ids))
+        .order(game_date: :desc).limit(20).pluck(:game_date, 'home_team.name', 'visitor_team.name', :id)
+        .map { |element| ["#{I18n.l(element[0])} | #{element[1]} - #{element[2]}", element[3]] }
   end
 end

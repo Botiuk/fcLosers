@@ -9,7 +9,7 @@ class GameAlbumsController < ApplicationController
   def new
     if params[:game_id].present?
       @game_album = GameAlbum.new(game_id: params[:game_id])
-      @game = Game.find(params[:game_id])
+      @game = Game.includes(:home_team, :visitor_team).find(params[:game_id])
     elsif params[:album_id].present?
       @game_album = GameAlbum.new(album_id: params[:album_id])
       @album = Album.find(params[:album_id])

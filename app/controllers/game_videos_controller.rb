@@ -9,7 +9,7 @@ class GameVideosController < ApplicationController
   def new
     if params[:game_id].present?
       @game_video = GameVideo.new(game_id: params[:game_id])
-      @game = Game.find(params[:game_id])
+      @game = Game.includes(:home_team, :visitor_team).find(params[:game_id])
     elsif params[:video_id].present?
       @game_video = GameVideo.new(video_id: params[:video_id])
       @video = Video.find(params[:video_id])
