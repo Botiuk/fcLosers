@@ -48,7 +48,7 @@ class AlbumsController < ApplicationController
   private
 
   def set_album
-    @album = Album.find(params[:id])
+    @album = Album.includes(photos_attachments: :blob).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     redirect_to albums_url
   end

@@ -11,7 +11,7 @@ class GamesController < ApplicationController
     @videos = Video.where(id: video_ids)
     @game_videos = GameVideo.where(video_id: video_ids)
     album_ids = GameAlbum.where(game_id: @game.id).pluck(:album_id)
-    @albums = Album.where(id: album_ids)
+    @albums = Album.includes(photos_attachments: :blob).where(id: album_ids)
     @game_albums = GameAlbum.where(album_id: album_ids)
   end
 
